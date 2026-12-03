@@ -288,8 +288,10 @@ void* Phoque_CurrentSense::SyncLowSide(void* _driver_params, void* _cs_params)
 	uint32_t adc_clock_freq = HAL_RCCEx_GetPeriphCLKFreq(RCC_PERIPHCLK_ADC12) / adc_prescaler;
 	#endif
 	uint32_t timer_clock_freq = stm32_getTimerClockFreq(cs_params->timer_handle) / (TIMER_INSTANCE(cs_params->timer_handle)->PSC +1);
-	uint32_t adc1_center = (uint64_t)get_adc1_important_duration() * timer_clock_freq / adc_clock_freq / 2;
-	uint32_t adc2_center = (uint64_t)get_adc2_important_duration() * timer_clock_freq / adc_clock_freq / 2;
+	adc_clock_freq /= 1000000;
+	timer_clock_freq /= 1000000;
+	uint32_t adc1_center = get_adc1_important_duration() * timer_clock_freq / adc_clock_freq / 2;
+	uint32_t adc2_center = get_adc2_important_duration() * timer_clock_freq / adc_clock_freq / 2;
 
 	#ifdef USE_HALV2_DRIVER
 	// set the trigger output event
@@ -555,7 +557,7 @@ int Phoque_CurrentSense::driverAlign(float align_voltage, bool modulation_center
 #endif
 
 //compute the ideal ADC reading for each temperature
-uint16_t temperature_to_adc_reading(float temp_C)
+static uint16_t temperature_to_adc_reading(float temp_C)
 {
 	//R0 : resistance at T0
 	//R1 : resistance value of the other side of the voltage divider
